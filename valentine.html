@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine?</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #e6d9ff, #f3eaff);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      padding: 50px 40px;
+      border-radius: 28px;
+      box-shadow: 0 30px 60px rgba(128, 90, 213, 0.25);
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
+    }
+
+    h1 {
+      color: #6b46c1;
+      margin-bottom: 30px;
+    }
+
+    p {
+      color: #6b46c1;
+      font-size: 1.1rem;
+    }
+
+    .buttons {
+      position: relative;
+      height: 180px;
+    }
+
+    button {
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      position: absolute;
+      white-space: nowrap;
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+
+    button:hover { transform: scale(1.08); }
+
+    #yes {
+      left: 20px;
+      background: linear-gradient(135deg, #9f7aea, #805ad5);
+      color: white;
+    }
+
+    #no {
+      right: 20px;
+      background: #f7f3ff;
+      color: #6b46c1;
+    }
+
+    /* Floating hearts */
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 20px;
+      animation: floatUp 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-110vh); opacity: 0; }
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      font-size: 18px;
+      animation: fall 3s linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      from {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>Olivia Will you be my Valentine? 💜</h1>
+
+    <div class="buttons">
+      <button id="yes">Yes 💕</button>
+      <button id="no">No 💔</button>
+    </div>
+  </div>
+
+  <audio id="music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const music = document.getElementById("music");
+    const container = document.querySelector(".buttons");
+
+    const messages = [
+      "Please don’t 😭",
+      "WAIT 😢",
+      "Not like this 💔",
+      "Think about us 🥺",
+      "PLEASE 💜",
+      "I’m begging 😩",
+      "You’re too close 😨",
+      "Just say you hate me😭"
+    ];
+
+    let messageIndex = 0;
+    let canMove = true;
+
+    function moveNoButton() {
+      if (!canMove) return;
+      canMove = false;
+
+      const maxX = container.offsetWidth - noBtn.offsetWidth;
+      const maxY = container.offsetHeight - noBtn.offsetHeight;
+
+      noBtn.style.left = Math.random() * maxX + "px";
+      noBtn.style.top = Math.random() * maxY + "px";
+
+      noBtn.innerText = messages[messageIndex];
+      messageIndex = (messageIndex + 1) % messages.length;
+
+      setTimeout(() => canMove = true, 600);
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const distance = Math.hypot(
+        e.clientX - (rect.left + rect.width / 2),
+        e.clientY - (rect.top + rect.height / 2)
+      );
+      if (distance < 100) moveNoButton();
+    });
+
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // Joke NO page
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      document.body.innerHTML = `
+        <div class="card">
+          <h1>😐 Oh.</h1>
+          <p>
+            That’s awkward…<br><br>
+            Good thing this page isn’t real 😌<br>
+            Nice try though.
+          </p>
+          <p style="margin-top:20px;">
+            Redirecting you back…
+          </p>
+        </div>
+      `;
+
+      setTimeout(() => location.reload(), 15000);
+    });
+
+    // YES button + confetti
+    yesBtn.addEventListener("click", () => {
+      music.play();
+
+      document.body.innerHTML = `
+        <div class="card">
+          <h1>AWESOMESAUCE 💜</h1>
+          <p style="font-size:1.3rem; color:#6b46c1;">
+            Can’t wait to love you in the city of love🗼💖
+          </p>
+        </div>
+      `;
+
+      for (let i = 0; i < 80; i++) {
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.innerText = Math.random() > 0.5 ? "💜" : "✨";
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.animationDuration = Math.random() * 2 + 2 + "s";
+        confetti.style.fontSize = Math.random() * 10 + 14 + "px";
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 3000);
+      }
+    });
+
+    // Floating hearts
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerText = "💜";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+
+    setInterval(createHeart, 400);
+  </script>
+
+</body>
+</html>
